@@ -50,6 +50,8 @@
     .disclaimer { text-align:center; font-size:10.2px; color:var(--muted); margin-top:8px; line-height:1.38; }
     .disclaimer a { color:var(--navy); font-weight:600; text-decoration:none; }
     .copyright { text-align:center; font-size:10px; color:var(--muted); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); }
+    .reopen-btn { display:none; position:fixed; right:18px; bottom:18px; background:var(--navy); color:#fff; border:2px solid var(--red); border-radius:999px; padding:12px 18px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 12px 30px rgba(0,45,84,0.28); z-index:998; }
+    .reopen-btn.visible { display:inline-flex; align-items:center; gap:8px; }
 
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,20,40,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:999; }
     .modal-backdrop.open { display:flex; }
@@ -110,6 +112,8 @@
       <div class="copyright">© 2027 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
     </div>
   </div>
+
+  <button class="reopen-btn" id="reopenBtn" type="button" onclick="openWidget()">🤖 SBF Asistan</button>
 
   <div class="modal-backdrop" id="installPromptModal" onclick="if(event.target===this)dismissInstallPrompt()">
     <div class="modal-card">
@@ -185,11 +189,21 @@
         try { window.parent.postMessage({ type: "SBF_ASISTAN_CLOSE" }, "*"); return; } catch (e) {}
       }
 
-      try {
-        window.open("", "_self");
-        window.close();
-        self.close();
-      } catch (e) {}
+      if (isStandaloneMode() || window.opener) {
+        try { window.close(); return; } catch (e) {}
+      }
+
+      var root = document.getElementById("widgetRoot");
+      var reopen = document.getElementById("reopenBtn");
+      if (root) root.style.display = "none";
+      if (reopen) reopen.classList.add("visible");
+    }
+
+    function openWidget() {
+      var root = document.getElementById("widgetRoot");
+      var reopen = document.getElementById("reopenBtn");
+      if (root) root.style.display = "flex";
+      if (reopen) reopen.classList.remove("visible");
     }
 
     var DEFAULT_MENUS = [
