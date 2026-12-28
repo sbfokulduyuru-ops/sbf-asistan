@@ -171,7 +171,6 @@
       </div>
       <div class="top-actions">
         <div class="status-pill" id="connPill"><span class="dot"></span><span id="connText">Firebase Bağlanıyor...</span></div>
-        <button class="link-btn" type="button" onclick="openInstallModal()">📱 Uygulama Ekle</button>
         <a class="link-btn" href="index.html" target="_blank" rel="noopener noreferrer">↗ Kullanıcı Ekranı</a>
         <button class="link-btn" type="button" onclick="logoutAdmin()">Çıkış</button>
       </div>
@@ -268,21 +267,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="installModal" onclick="if(event.target===this)closeInstallModal()">
-    <div class="modal">
-      <h3>📱 Cep Telefonuna Uygulama Ekle</h3>
-      <p id="installHint" style="color:var(--muted);font-size:13.5px;margin-bottom:12px;">Yönetim panelini veya kullanıcı ekranını telefon ana ekranına ekleyebilirsiniz:</p>
-      <ol style="padding-left:20px;font-size:13.5px;line-height:1.6;margin-bottom:16px;">
-        <li><b>Android (Chrome):</b> Sağ üstteki <b>⋮</b> menüsünden <b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> seçeneğine dokunun.</li>
-        <li><b>iPhone / iPad (Safari):</b> <b>Paylaş</b> simgesinden <b>Ana Ekrana Ekle</b> seçeneğine dokunun.</li>
-      </ol>
-      <div class="form-footer">
-        <button class="btn btn-primary" id="nativeInstallBtn" type="button" style="display:none;" onclick="triggerNativeInstall()">Hemen Yükle</button>
-        <button class="btn btn-light" type="button" onclick="closeInstallModal()">Kapat</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -304,39 +288,7 @@
       { id: "m9", emoji: "📰", title: "Fakültemizden haberler", keys: "haberler, haber, etkinlik", reply: "Fakültemizden haberleri resmi web sitemizden takip edebilirsiniz.", linkLabel: "SBF Haberler", linkUrl: "https://sbf.anadolu.edu.tr", active: true, order: 9 }
     ];
 
-    let db = null, menusCache = [], settingsCache = { aiUrl: DEFAULT_AI_URL, aiEnabled: true }, firebaseStarted = false, draggedMenuId = null, deferredInstallPrompt = null;
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById("nativeInstallBtn");
-      if (btn) btn.style.display = "inline-flex";
-    });
-
-    function openInstallModal() {
-      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
-      const hint = document.getElementById("installHint");
-      if (hint) {
-        hint.textContent = isIos
-          ? "Safari üzerinden bu sayfayı iPhone/iPad ana ekranınıza ekleyin:"
-          : "Bu sayfayı telefonunuzun ana ekranına uygulama gibi ekleyin:";
-      }
-      document.getElementById("installModal").classList.add("open");
-    }
-
-    function closeInstallModal() {
-      document.getElementById("installModal").classList.remove("open");
-    }
-
-    function triggerNativeInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.finally(() => {
-        deferredInstallPrompt = null;
-        document.getElementById("nativeInstallBtn").style.display = "none";
-        closeInstallModal();
-      });
-    }
+    let db = null, menusCache = [], settingsCache = { aiUrl: DEFAULT_AI_URL, aiEnabled: true }, firebaseStarted = false, draggedMenuId = null;
 
     function getAdminPass() {
       const saved = localStorage.getItem(PASS_STORAGE_KEY);
