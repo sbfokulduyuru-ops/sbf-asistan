@@ -20,7 +20,9 @@
     .header-title p { font-size:11px; opacity:0.85; }
     .stats-bar { display:inline-flex; align-items:center; gap:8px; margin-top:5px; font-size:10.5px; background:rgba(255,255,255,0.16); padding:3px 9px; border-radius:99px; color:#fff; }
     .dot-online { width:7px; height:7px; border-radius:50%; background:#22c55e; display:inline-block; }
-    .icon-btn { background:rgba(255,255,255,0.15); border:none; color:#fff; width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; }
+    .header-actions { display:flex; align-items:center; gap:6px; }
+    .icon-btn { background:rgba(255,255,255,0.15); border:none; color:#fff; height:34px; padding:0 10px; border-radius:9px; cursor:pointer; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; }
+    .icon-btn:hover { background:var(--red); }
     .chat-body { flex:1; overflow-y:auto; padding:16px; background:var(--bg); display:flex; flex-direction:column; gap:12px; }
     .welcome-card { background:linear-gradient(135deg,#ffffff 0%,#eef3fa 100%); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .welcome-card h2 { color:var(--navy); font-size:21px; margin-bottom:4px; }
@@ -46,6 +48,18 @@
     .send-btn:hover { background:var(--red); }
     .disclaimer { text-align:center; font-size:10.2px; color:var(--muted); margin-top:8px; line-height:1.38; }
     .disclaimer a { color:var(--navy); font-weight:600; text-decoration:none; }
+    .copyright { text-align:center; font-size:10px; color:var(--muted); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); }
+
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,20,40,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:999; }
+    .modal-backdrop.open { display:flex; }
+    .modal-card { background:#fff; border-radius:16px; width:100%; max-width:390px; padding:18px; border-top:4px solid var(--navy); box-shadow:0 24px 60px rgba(0,0,0,0.28); }
+    .modal-card h3 { color:var(--navy); font-size:17px; margin-bottom:8px; }
+    .modal-card p { color:var(--muted); font-size:13px; line-height:1.45; margin-bottom:10px; }
+    .modal-card ol { padding-left:18px; color:var(--text); font-size:13px; line-height:1.55; margin-bottom:14px; }
+    .modal-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+    .btn-m { border:none; border-radius:9px; padding:8px 13px; font-size:13px; font-weight:600; cursor:pointer; }
+    .btn-m.primary { background:var(--navy); color:#fff; }
+    .btn-m.light { background:#eef3fa; color:var(--navy); }
   </style>
 </head>
 <body>
@@ -64,7 +78,10 @@
           </div>
         </div>
       </div>
-      <button class="icon-btn" type="button" onclick="location.reload()">↻</button>
+      <div class="header-actions">
+        <button class="icon-btn" type="button" onclick="openInstallModal()" title="Ana Ekrana Ekle">📱 Ekle</button>
+        <button class="icon-btn" type="button" onclick="location.reload()" title="Yenile">↻</button>
+      </div>
     </div>
 
     <div class="chat-body" id="chatBody">
@@ -88,6 +105,22 @@
         <span id="disclaimerText">Resmî uygulama değildir; lütfen TC, telefon veya öğrenci no paylaşmayın.</span><br>
         Kesin ve güncel bilgiler için <a href="https://sbf.anadolu.edu.tr" target="_blank" rel="noopener noreferrer">sbf.anadolu.edu.tr</a> adresini esas alın.
       </div>
+      <div class="copyright">© 2027 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="installModal" onclick="if(event.target===this)closeInstallModal()">
+    <div class="modal-card">
+      <h3>📱 Uygulama Olarak Ekle</h3>
+      <p id="installHint">SBF Asistan'ı telefonunuzun ana ekranına uygulama gibi ekleyebilirsiniz:</p>
+      <ol id="installSteps">
+        <li><b>Android (Chrome):</b> Sağ üstteki <b>⋮</b> menüsünden <b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> seçeneğine dokunun.</li>
+        <li><b>iPhone / iPad (Safari):</b> Alt/üstteki <b>Paylaş</b> simgesinden <b>Ana Ekrana Ekle</b> seçeneğine dokunun.</li>
+      </ol>
+      <div class="modal-actions">
+        <button class="btn-m primary" id="nativeInstallBtn" type="button" style="display:none;" onclick="triggerNativeInstall()">Hemen Yükle</button>
+        <button class="btn-m light" type="button" onclick="closeInstallModal()">Kapat</button>
+      </div>
     </div>
   </div>
 
@@ -96,6 +129,39 @@
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzSX3P8DYC3J3SVl_6Q0GswcNzGawSU-Rlxt5QbduOjx85TqIZd94gUox8UxK7cjLlSw/exec";
     var AI_ENABLED = true;
     var KNOWLEDGE_BASE = [];
+    var deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var btn = document.getElementById("nativeInstallBtn");
+      if (btn) btn.style.display = "inline-flex";
+    });
+
+    function openInstallModal() {
+      var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+      var hint = document.getElementById("installHint");
+      if (hint) {
+        hint.textContent = isIos
+          ? "Safari üzerinden SBF Asistan'ı iPhone/iPad ana ekranınıza ekleyin:"
+          : "SBF Asistan'ı telefonunuzun ana ekranına uygulama gibi ekleyin:";
+      }
+      document.getElementById("installModal").classList.add("open");
+    }
+
+    function closeInstallModal() {
+      document.getElementById("installModal").classList.remove("open");
+    }
+
+    function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.finally(function() {
+        deferredInstallPrompt = null;
+        document.getElementById("nativeInstallBtn").style.display = "none";
+        closeInstallModal();
+      });
+    }
 
     var DEFAULT_MENUS = [
       { emoji:"\ud83d\udcc5", title:"Akademik takvim", keys:"akademik, takvim, kayit, sinav", reply:"Güncel akademik takvime Anadolu Üniversitesi sayfasından ulaşabilirsiniz.", linkLabel:"Akademik Takvim", linkUrl:"https://www.anadolu.edu.tr/akademik/akademik-takvim", active:true, order:1 },
