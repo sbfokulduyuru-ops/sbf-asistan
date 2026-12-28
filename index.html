@@ -6,6 +6,7 @@
   <title>SBF Asistan | Bilgi Yardımcı</title>
   <meta name="theme-color" content="#002d54" />
   <link rel="icon" href="data:," />
+  <link rel="manifest" href="manifest.json" />
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
@@ -313,6 +314,10 @@
     }
 
     initApp();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function() {});
+    }
 
     var chatBody = document.getElementById("chatBody");
     var userInput = document.getElementById("userInput");
