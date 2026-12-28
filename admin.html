@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SBF Asistan | Yönetim Paneli</title>
+  <link rel="icon" href="data:," />
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
@@ -168,7 +169,7 @@
       </div>
       <div class="top-actions">
         <div class="status-pill" id="connPill"><span class="dot"></span><span id="connText">Firebase Bağlanıyor...</span></div>
-        <a class="link-btn" href="sbf-asistan-kullanıcı.html" target="_blank" rel="noopener noreferrer">↗ Kullanıcı Ekranı</a>
+        <a class="link-btn" href="index.html" target="_blank" rel="noopener noreferrer">↗ Kullanıcı Ekranı</a>
         <button class="link-btn" type="button" onclick="logoutAdmin()">Çıkış</button>
       </div>
     </header>
@@ -223,7 +224,6 @@
         </div>
         <div class="form-footer">
           <button class="btn btn-primary" type="button" onclick="saveSettings()">💾 Ayarları Kaydet</button>
-          <button class="btn btn-light" type="button" onclick="testAppsScript()">🧪 Web App Bağlantısını Test Et</button>
           <button class="btn btn-light" type="button" onclick="openWebAppInTab()">↗ JSON Yanıtını Sekmede Aç</button>
         </div>
       </section>
@@ -533,20 +533,6 @@
 
     function getAiUrl() {
       return (document.getElementById("cfgAiUrl").value || "").trim() || DEFAULT_AI_URL;
-    }
-
-    function testAppsScript() {
-      const url = getAiUrl();
-      if (location.protocol === "file:") {
-        fetch(url, { mode: "no-cors" })
-          .then(() => showToast("Erişim OK (file:// CORS nedeniyle JSON okunamadı; sekmede açın)"))
-          .catch(() => showToast("Web App erişim hatası"));
-        return;
-      }
-      fetch(url)
-        .then((r) => r.text())
-        .then((t) => showToast("Web App: " + t.slice(0, 80)))
-        .catch(() => showToast("Web App erişim hatası"));
     }
 
     function openWebAppInTab() {
