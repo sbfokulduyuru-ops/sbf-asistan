@@ -193,6 +193,16 @@
         try { window.close(); return; } catch (e) {}
       }
 
+      try {
+        var newTab = window.open("about:blank", "_blank");
+        if (newTab) {
+          try { newTab.opener = null; } catch (e) {}
+          try { newTab.focus(); } catch (e) {}
+        }
+      } catch (e) {}
+
+      try { window.close(); } catch (e) {}
+
       var root = document.getElementById("widgetRoot");
       var reopen = document.getElementById("reopenBtn");
       if (root) root.style.display = "none";
