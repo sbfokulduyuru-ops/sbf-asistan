@@ -21,7 +21,7 @@
     .stats-bar { display:inline-flex; align-items:center; gap:8px; margin-top:5px; font-size:10.5px; background:rgba(255,255,255,0.16); padding:3px 9px; border-radius:99px; color:#fff; }
     .dot-online { width:7px; height:7px; border-radius:50%; background:#22c55e; display:inline-block; }
     .header-actions { display:flex; align-items:center; gap:6px; }
-    .icon-btn { background:rgba(255,255,255,0.15); border:none; color:#fff; height:34px; padding:0 10px; border-radius:9px; cursor:pointer; font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; }
+    .icon-btn { background:rgba(255,255,255,0.15); border:none; color:#fff; width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:15px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
     .icon-btn:hover { background:var(--red); }
     .chat-body { flex:1; overflow-y:auto; padding:16px; background:var(--bg); display:flex; flex-direction:column; gap:12px; }
     .welcome-card { background:linear-gradient(135deg,#ffffff 0%,#eef3fa 100%); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
@@ -52,18 +52,21 @@
 
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,20,40,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:999; }
     .modal-backdrop.open { display:flex; }
-    .modal-card { background:#fff; border-radius:16px; width:100%; max-width:390px; padding:18px; border-top:4px solid var(--navy); box-shadow:0 24px 60px rgba(0,0,0,0.28); }
+    .modal-card { background:#fff; border-radius:16px; width:100%; max-width:380px; padding:18px; border-top:4px solid var(--navy); box-shadow:0 24px 60px rgba(0,0,0,0.28); }
     .modal-card h3 { color:var(--navy); font-size:17px; margin-bottom:8px; }
-    .modal-card p { color:var(--muted); font-size:13px; line-height:1.45; margin-bottom:10px; }
-    .modal-card ol { padding-left:18px; color:var(--text); font-size:13px; line-height:1.55; margin-bottom:14px; }
-    .modal-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
-    .btn-m { border:none; border-radius:9px; padding:8px 13px; font-size:13px; font-weight:600; cursor:pointer; }
+    .modal-card p { color:var(--muted); font-size:13px; line-height:1.45; margin-bottom:14px; }
+    .modal-actions { display:flex; gap:8px; justify-content:flex-end; }
+    .btn-m { border:none; border-radius:9px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; }
     .btn-m.primary { background:var(--navy); color:#fff; }
     .btn-m.light { background:#eef3fa; color:var(--navy); }
+
+    .closed-banner { display:none; text-align:center; padding:28px 18px; color:var(--muted); }
+    .closed-banner.show { display:block; }
+    .closed-banner button { margin-top:12px; }
   </style>
 </head>
 <body>
-  <div class="widget">
+  <div class="widget" id="widgetRoot">
     <div class="header">
       <div class="header-left">
         <div class="logo-badge">SBF</div>
@@ -79,21 +82,27 @@
         </div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" type="button" onclick="openInstallModal()" title="Ana Ekrana Ekle">📱 Ekle</button>
         <button class="icon-btn" type="button" onclick="location.reload()" title="Yenile">↻</button>
+        <button class="icon-btn" type="button" onclick="closeWidget()" title="Kapat">×</button>
       </div>
     </div>
 
     <div class="chat-body" id="chatBody">
-      <div class="welcome-card">
-        <div>
-          <h2 id="welcomeTitle">Merhaba!</h2>
-          <p id="welcomeText">Size nasıl yardımcı olabilirim? Aşağıdaki konulardan birini seçebilir veya sorunuzu yazabilirsiniz.</p>
-        </div>
-        <div class="bot-avatar" id="welcomeAvatar">🤖</div>
+      <div class="closed-banner" id="closedBanner">
+        <p>Asistan penceresi kapatıldı.</p>
+        <button class="btn-m primary" type="button" onclick="reopenWidget()">Tekrar Aç</button>
       </div>
-      <div class="section-label">Sık sorulan konular</div>
-      <div class="quick-list" id="quickList"></div>
+      <div id="chatContent">
+        <div class="welcome-card">
+          <div>
+            <h2 id="welcomeTitle">Merhaba!</h2>
+            <p id="welcomeText">Size nasıl yardımcı olabilirim? Aşağıdaki konulardan birini seçebilir veya sorunuzu yazabilirsiniz.</p>
+          </div>
+          <div class="bot-avatar" id="welcomeAvatar">🤖</div>
+        </div>
+        <div class="section-label" style="margin-top:12px;margin-bottom:8px;">Sık sorulan konular</div>
+        <div class="quick-list" id="quickList"></div>
+      </div>
     </div>
 
     <div class="footer">
@@ -109,17 +118,13 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="installModal" onclick="if(event.target===this)closeInstallModal()">
+  <div class="modal-backdrop" id="installPromptModal" onclick="if(event.target===this)dismissInstallPrompt()">
     <div class="modal-card">
-      <h3>📱 Uygulama Olarak Ekle</h3>
-      <p id="installHint">SBF Asistan'ı telefonunuzun ana ekranına uygulama gibi ekleyebilirsiniz:</p>
-      <ol id="installSteps">
-        <li><b>Android (Chrome):</b> Sağ üstteki <b>⋮</b> menüsünden <b>Ana ekrana ekle</b> veya <b>Uygulamayı yükle</b> seçeneğine dokunun.</li>
-        <li><b>iPhone / iPad (Safari):</b> Alt/üstteki <b>Paylaş</b> simgesinden <b>Ana Ekrana Ekle</b> seçeneğine dokunun.</li>
-      </ol>
+      <h3>Uygulama Yüklensin mi?</h3>
+      <p id="installPromptText">SBF Asistan uygulamasını telefonunuzun ana ekranına eklemek ister misiniz?</p>
       <div class="modal-actions">
-        <button class="btn-m primary" id="nativeInstallBtn" type="button" style="display:none;" onclick="triggerNativeInstall()">Hemen Yükle</button>
-        <button class="btn-m light" type="button" onclick="closeInstallModal()">Kapat</button>
+        <button class="btn-m light" type="button" onclick="dismissInstallPrompt()">Hayır</button>
+        <button class="btn-m primary" id="confirmInstallBtn" type="button" onclick="confirmInstall()">Yükle</button>
       </div>
     </div>
   </div>
@@ -130,37 +135,60 @@
     var AI_ENABLED = true;
     var KNOWLEDGE_BASE = [];
     var deferredInstallPrompt = null;
+    var installPromptShown = false;
 
-    window.addEventListener("beforeinstallprompt", function(e) {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      var btn = document.getElementById("nativeInstallBtn");
-      if (btn) btn.style.display = "inline-flex";
-    });
+    function isStandaloneMode() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
 
-    function openInstallModal() {
+    function openAutoInstallPrompt() {
+      if (isStandaloneMode() || installPromptShown || sessionStorage.getItem("sbf_install_dismissed") === "1") return;
+      installPromptShown = true;
       var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
-      var hint = document.getElementById("installHint");
-      if (hint) {
-        hint.textContent = isIos
-          ? "Safari üzerinden SBF Asistan'ı iPhone/iPad ana ekranınıza ekleyin:"
-          : "SBF Asistan'ı telefonunuzun ana ekranına uygulama gibi ekleyin:";
+      var textEl = document.getElementById("installPromptText");
+      var confirmBtn = document.getElementById("confirmInstallBtn");
+      if (isIos && !deferredInstallPrompt) {
+        textEl.textContent = "Safari'de Paylaş simgesine dokunup 'Ana Ekrana Ekle' ile SBF Asistan'ı yükleyebilirsiniz.";
+        confirmBtn.style.display = "none";
+      } else {
+        textEl.textContent = "SBF Asistan uygulamasını telefonunuzun ana ekranına eklemek ister misiniz?";
+        confirmBtn.style.display = "inline-flex";
       }
-      document.getElementById("installModal").classList.add("open");
+      document.getElementById("installPromptModal").classList.add("open");
     }
 
-    function closeInstallModal() {
-      document.getElementById("installModal").classList.remove("open");
+    function dismissInstallPrompt() {
+      sessionStorage.setItem("sbf_install_dismissed", "1");
+      document.getElementById("installPromptModal").classList.remove("open");
     }
 
-    function triggerNativeInstall() {
+    function confirmInstall() {
+      document.getElementById("installPromptModal").classList.remove("open");
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       deferredInstallPrompt.userChoice.finally(function() {
         deferredInstallPrompt = null;
-        document.getElementById("nativeInstallBtn").style.display = "none";
-        closeInstallModal();
       });
+    }
+
+    window.addEventListener("beforeinstallprompt", function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      openAutoInstallPrompt();
+    });
+
+    window.addEventListener("load", function() {
+      setTimeout(openAutoInstallPrompt, 900);
+    });
+
+    function closeWidget() {
+      document.getElementById("chatContent").style.display = "none";
+      document.getElementById("closedBanner").classList.add("show");
+    }
+
+    function reopenWidget() {
+      document.getElementById("closedBanner").classList.remove("show");
+      document.getElementById("chatContent").style.display = "block";
     }
 
     var DEFAULT_MENUS = [
@@ -372,6 +400,7 @@
     }
 
     function processQuery(text) {
+      reopenWidget();
       appendMessage(escapeHtml(text), "user");
       var ruleReply = findRuleAnswer(text);
       if (ruleReply) { appendMessage(ruleReply, "bot", "rule"); return; }
