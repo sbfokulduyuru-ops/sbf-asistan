@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SBF Asistan | Bilgi Yardımcı</title>
   <meta name="theme-color" content="#002d54" />
+  <link rel="icon" href="data:," />
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
@@ -196,7 +197,9 @@
           if (d.welcomeText) document.getElementById("welcomeText").textContent = d.welcomeText;
           if (d.avatar) document.getElementById("welcomeAvatar").textContent = d.avatar;
           if (d.disclaimer) document.getElementById("disclaimerText").textContent = d.disclaimer;
-          if (d.aiUrl) APPS_SCRIPT_URL = d.aiUrl;
+          if (d.aiUrl && String(d.aiUrl).indexOf("https://script.google.com/macros/s/") === 0) {
+            APPS_SCRIPT_URL = String(d.aiUrl).trim();
+          }
           AI_ENABLED = d.aiEnabled !== undefined ? Boolean(d.aiEnabled) : true;
         });
 
@@ -264,6 +267,44 @@
       processQuery(text);
     }
 
+    function callAppsScriptJsonp(url, message, timeoutMs) {
+      return new Promise(function(resolve, reject) {
+        var cbName = "sbfAiCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+        var sep = url.indexOf("?") === -1 ? "?" : "&";
+        var script = document.createElement("script");
+        var done = false;
+
+        var timer = setTimeout(function() {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("timeout"));
+        }, timeoutMs || 25000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script && script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          if (done) return;
+          done = true;
+          cleanup();
+          resolve(data || {});
+        };
+
+        script.src = url + sep + "callback=" + encodeURIComponent(cbName) + "&message=" + encodeURIComponent(message);
+        script.onerror = function() {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error("jsonp_error"));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
     function processQuery(text) {
       appendMessage(escapeHtml(text), "user");
       var ruleReply = findRuleAnswer(text);
@@ -275,12 +316,19 @@
       }
 
       var loading = appendMessage("Yanıt hazırlanıyor...", "bot");
+
       fetch(APPS_SCRIPT_URL, {
         method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        referrerPolicy: "no-referrer",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ message: text })
       })
-        .then(function(res) { return res.text(); })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
         .then(function(raw) {
           loading.remove();
           var data = {};
@@ -289,8 +337,16 @@
           appendMessage(linkifyText(replyText), "bot", "ai");
         })
         .catch(function() {
-          loading.remove();
-          appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+          callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
+            .then(function(data) {
+              loading.remove();
+              var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
+              appendMessage(linkifyText(replyText), "bot", "ai");
+            })
+            .catch(function() {
+              loading.remove();
+              appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+            });
         });
     }
   </script>
