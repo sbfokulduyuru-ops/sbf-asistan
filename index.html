@@ -310,12 +310,13 @@
         db.ref("sbf_asistan_config/settings").on("value", function(s) {
           var d = s.val();
           if (!d) return;
-          if (d.title) document.getElementById("appTitle").textContent = d.title;
-          if (d.subtitle) document.getElementById("appSubtitle").textContent = d.subtitle;
-          if (d.welcomeTitle) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
-          if (d.welcomeText) document.getElementById("welcomeText").textContent = d.welcomeText;
-          if (d.avatar) document.getElementById("welcomeAvatar").textContent = d.avatar;
-          if (d.disclaimer) document.getElementById("disclaimerText").textContent = d.disclaimer;
+          if (d.title !== undefined) document.getElementById("appTitle").textContent = d.title;
+          if (d.subtitle !== undefined) document.getElementById("appSubtitle").textContent = d.subtitle;
+          if (d.welcomeTitle !== undefined) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
+          if (d.welcomeText !== undefined) document.getElementById("welcomeText").textContent = d.welcomeText;
+          if (d.avatar !== undefined) document.getElementById("welcomeAvatar").textContent = d.avatar;
+          if (d.disclaimer !== undefined) document.getElementById("disclaimerText").textContent = d.disclaimer;
+          if (d.kvkk !== undefined) document.getElementById("disclaimerText").textContent = d.kvkk;
           if (d.aiUrl && String(d.aiUrl).indexOf("https://script.google.com/macros/s/") === 0) {
             APPS_SCRIPT_URL = String(d.aiUrl).trim();
           }
