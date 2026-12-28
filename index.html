@@ -440,36 +440,15 @@
 
       var loading = appendMessage("Yanıt hazırlanıyor...", "bot");
 
-      fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        mode: "cors",
-        redirect: "follow",
-        referrerPolicy: "no-referrer",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ message: text })
-      })
-        .then(function(res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.text();
-        })
-        .then(function(raw) {
+      callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
+        .then(function(data) {
           loading.remove();
-          var data = {};
-          try { data = JSON.parse(raw); } catch (e) {}
-          var replyText = data.reply || raw || "Yanıt alınamadı.";
+          var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
           appendMessage(linkifyText(replyText), "bot", "ai");
         })
         .catch(function() {
-          callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
-            .then(function(data) {
-              loading.remove();
-              var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
-              appendMessage(linkifyText(replyText), "bot", "ai");
-            })
-            .catch(function() {
-              loading.remove();
-              appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
-            });
+          loading.remove();
+          appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
         });
     }
   </script>
