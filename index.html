@@ -40,11 +40,16 @@
     .msg.bot { align-self:flex-start; background:#fff; color:var(--text); border:1px solid var(--border); border-bottom-left-radius:4px; }
     .msg.bot a { color:var(--red); font-weight:600; text-decoration:none; }
     .msg.bot a:hover { text-decoration:underline; }
-    .badge-tag { display:inline-block; margin-top:6px; font-size:10px; font-weight:600; padding:2px 7px; border-radius:6px; background:#eef3fa; color:var(--navy); }
+    .msg-meta { display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+    .badge-tag { display:inline-block; font-size:10px; font-weight:600; padding:2px 7px; border-radius:6px; background:#eef3fa; color:var(--navy); }
     .badge-tag.ai { background:#fdecef; color:var(--red); }
+    .tts-btn { border:1px solid var(--border); background:#f8fbff; color:var(--navy); border-radius:6px; padding:2px 7px; font-size:10.5px; font-weight:600; cursor:pointer; }
+    .tts-btn:hover, .tts-btn.speaking { background:var(--navy); color:#fff; border-color:var(--navy); }
     .footer { background:#fff; border-top:1px solid var(--border); padding:10px 14px 12px; }
-    .input-wrap { display:flex; align-items:center; gap:8px; border:1.5px solid var(--navy); border-radius:14px; padding:6px 6px 6px 12px; }
+    .input-wrap { display:flex; align-items:center; gap:6px; border:1.5px solid var(--navy); border-radius:14px; padding:6px 6px 6px 12px; }
     .input-wrap input { flex:1; border:none; outline:none; font-size:14px; background:transparent; }
+    .mic-btn { background:#eef3fa; color:var(--navy); border:none; width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:15px; flex-shrink:0; }
+    .mic-btn.listening { background:var(--red); color:#fff; }
     .send-btn { background:var(--navy); color:#fff; border:none; width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:15px; flex-shrink:0; }
     .send-btn:hover { background:var(--red); }
     .disclaimer { text-align:center; font-size:10.2px; color:var(--muted); margin-top:8px; line-height:1.38; }
@@ -101,6 +106,7 @@
     <div class="footer">
       <form class="input-wrap" onsubmit="handleSend(event)">
         <input id="userInput" type="text" placeholder="Sorunuzu yazın..." autocomplete="off" />
+        <button class="mic-btn" id="micBtn" type="button" onclick="toggleVoiceInput()" title="Sesle Soru">🎤</button>
         <button class="send-btn" type="submit">➤</button>
       </form>
       <div class="disclaimer">
@@ -129,6 +135,9 @@
     var KNOWLEDGE_BASE = [];
     var deferredInstallPrompt = null;
     var installPromptShown = false;
+    var activeSpeechBtn = null;
+    var recognition = null;
+    var isListening = false;
 
     function isStandaloneMode() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -178,6 +187,94 @@
       try { window.open("", "_self"); } catch (e) {}
       try { window.close(); } catch (e) {}
       try { self.close(); } catch (e) {}
+    }
+
+    function cleanSpeechText(raw) {
+      return String(raw || "")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/[*#_`~]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (activeSpeechBtn) {
+        activeSpeechBtn.classList.remove("speaking");
+        activeSpeechBtn.textContent = "🔊 Oku";
+        activeSpeechBtn = null;
+      }
+    }
+
+    function toggleSpeak(btn, plainText) {
+      if (!("speechSynthesis" in window)) return;
+      if (activeSpeechBtn === btn) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      var spoken = cleanSpeechText(plainText);
+      if (!spoken) return;
+
+      var utter = new SpeechSynthesisUtterance(spoken);
+      utter.lang = "tr-TR";
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      for (var i = 0; i < voices.length; i++) {
+        if (/tr/i.test(voices[i].lang)) {
+          utter.voice = voices[i];
+          break;
+        }
+      }
+      activeSpeechBtn = btn;
+      btn.classList.add("speaking");
+      btn.textContent = "⏹ Durdur";
+      utter.onend = stopSpeech;
+      utter.onerror = stopSpeech;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoiceInput() {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var micBtn = document.getElementById("micBtn");
+      if (!SpeechRec) return;
+
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch (e) {}
+        return;
+      }
+
+      stopSpeech();
+      recognition = new SpeechRec();
+      recognition.lang = "tr-TR";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = function() {
+        isListening = true;
+        if (micBtn) micBtn.classList.add("listening");
+      };
+      recognition.onresult = function(event) {
+        var transcript = event.results && event.results[0] && event.results[0][0] ? event.results[0][0].transcript : "";
+        if (transcript && transcript.trim()) {
+          processQuery(transcript.trim());
+        }
+      };
+      recognition.onerror = function() {};
+      recognition.onend = function() {
+        isListening = false;
+        if (micBtn) micBtn.classList.remove("listening");
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        isListening = false;
+        if (micBtn) micBtn.classList.remove("listening");
+      }
     }
 
     var DEFAULT_MENUS = [
@@ -310,13 +407,33 @@
     var chatBody = document.getElementById("chatBody");
     var userInput = document.getElementById("userInput");
 
-    function appendMessage(html, sender, sourceType) {
+    function appendMessage(html, sender, sourceType, plainText) {
       var div = document.createElement("div");
       div.className = "msg " + sender;
-      var badge = "";
-      if (sender === "bot" && sourceType === "rule") badge = "<br><span class='badge-tag'>Hızlı Bilgi</span>";
-      if (sender === "bot" && sourceType === "ai") badge = "<br><span class='badge-tag ai'>Yapay Zekâ Yanıtı</span>";
-      div.innerHTML = html + badge;
+      var content = document.createElement("div");
+      content.innerHTML = html;
+      div.appendChild(content);
+
+      if (sender === "bot" && sourceType) {
+        var meta = document.createElement("div");
+        meta.className = "msg-meta";
+        var badge = document.createElement("span");
+        badge.className = "badge-tag" + (sourceType === "ai" ? " ai" : "");
+        badge.textContent = sourceType === "ai" ? "Yapay Zekâ Yanıtı" : "Hızlı Bilgi";
+        meta.appendChild(badge);
+
+        if ("speechSynthesis" in window) {
+          var ttsBtn = document.createElement("button");
+          ttsBtn.type = "button";
+          ttsBtn.className = "tts-btn";
+          ttsBtn.textContent = "🔊 Oku";
+          var textForSpeech = plainText || content.textContent || "";
+          ttsBtn.onclick = function() { toggleSpeak(ttsBtn, textForSpeech); };
+          meta.appendChild(ttsBtn);
+        }
+        div.appendChild(meta);
+      }
+
       chatBody.appendChild(div);
       chatBody.scrollTop = chatBody.scrollHeight;
       return div;
@@ -336,11 +453,11 @@
       var q = normalizeTr(text);
       for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
         var m = KNOWLEDGE_BASE[i];
-        if (m.title && q === normalizeTr(m.title)) return formatReply(m);
+        if (m.title && q === normalizeTr(m.title)) return { html: formatReply(m), plain: m.reply || m.title };
         var keys = String(m.keys || "").split(",");
         for (var j = 0; j < keys.length; j++) {
           var k = normalizeTr(keys[j].trim());
-          if (k && q.indexOf(k) !== -1) return formatReply(m);
+          if (k && q.indexOf(k) !== -1) return { html: formatReply(m), plain: m.reply || m.title };
         }
       }
       return null;
@@ -394,11 +511,11 @@
 
     function processQuery(text) {
       appendMessage(escapeHtml(text), "user");
-      var ruleReply = findRuleAnswer(text);
-      if (ruleReply) { appendMessage(ruleReply, "bot", "rule"); return; }
+      var ruleMatch = findRuleAnswer(text);
+      if (ruleMatch) { appendMessage(ruleMatch.html, "bot", "rule", ruleMatch.plain); return; }
 
       if (!APPS_SCRIPT_URL || !AI_ENABLED) {
-        appendMessage("Bu konu hızlı bilgi havuzunda yok. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+        appendMessage("Bu konu hızlı bilgi havuzunda yok. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule", "Bu konu hızlı bilgi havuzunda yok.");
         return;
       }
 
@@ -421,18 +538,18 @@
           var data = {};
           try { data = JSON.parse(raw); } catch (e) {}
           var replyText = data.reply || raw || "Yanıt alınamadı.";
-          appendMessage(linkifyText(replyText), "bot", "ai");
+          appendMessage(linkifyText(replyText), "bot", "ai", replyText);
         })
         .catch(function() {
           callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
             .then(function(data) {
               loading.remove();
               var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
-              appendMessage(linkifyText(replyText), "bot", "ai");
+              appendMessage(linkifyText(replyText), "bot", "ai", replyText);
             })
             .catch(function() {
               loading.remove();
-              appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+              appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule", "Bağlantı kurulamadı.");
             });
         });
     }
