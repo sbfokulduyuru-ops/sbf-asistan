@@ -50,8 +50,6 @@
     .disclaimer { text-align:center; font-size:10.2px; color:var(--muted); margin-top:8px; line-height:1.38; }
     .disclaimer a { color:var(--navy); font-weight:600; text-decoration:none; }
     .copyright { text-align:center; font-size:10px; color:var(--muted); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); }
-    .reopen-btn { display:none; position:fixed; right:18px; bottom:18px; background:var(--navy); color:#fff; border:2px solid var(--red); border-radius:999px; padding:12px 18px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 12px 30px rgba(0,45,84,0.28); z-index:998; }
-    .reopen-btn.visible { display:inline-flex; align-items:center; gap:8px; }
 
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,20,40,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:999; }
     .modal-backdrop.open { display:flex; }
@@ -113,8 +111,6 @@
     </div>
   </div>
 
-  <button class="reopen-btn" id="reopenBtn" type="button" onclick="openWidget()">🤖 SBF Asistan</button>
-
   <div class="modal-backdrop" id="installPromptModal" onclick="if(event.target===this)dismissInstallPrompt()">
     <div class="modal-card">
       <h3>Uygulama Yüklensin mi?</h3>
@@ -133,6 +129,7 @@
     var KNOWLEDGE_BASE = [];
     var deferredInstallPrompt = null;
     var installPromptShown = false;
+    var myOnlineRef = null;
 
     function isStandaloneMode() {
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -179,23 +176,20 @@
     });
 
     function closeWidget() {
+      try {
+        if (myOnlineRef) { myOnlineRef.remove(); }
+      } catch (e) {}
+      try { sessionStorage.removeItem("sbf_asistan_counted"); } catch (e) {}
+
       if (window.parent && window.parent !== window) {
         try { window.parent.postMessage({ type: "SBF_ASISTAN_CLOSE" }, "*"); return; } catch (e) {}
       }
-      if (window.opener && !window.opener.closed) {
+
+      if (isStandaloneMode() || window.opener) {
         try { window.close(); return; } catch (e) {}
       }
-      var root = document.getElementById("widgetRoot");
-      var reopen = document.getElementById("reopenBtn");
-      if (root) root.style.display = "none";
-      if (reopen) reopen.classList.add("visible");
-    }
 
-    function openWidget() {
-      var root = document.getElementById("widgetRoot");
-      var reopen = document.getElementById("reopenBtn");
-      if (root) root.style.display = "flex";
-      if (reopen) reopen.classList.remove("visible");
+      window.location.replace("https://sbf.anadolu.edu.tr");
     }
 
     var DEFAULT_MENUS = [
@@ -269,9 +263,9 @@
         var onlineRef = db.ref("sbf_asistan_stats/online");
         db.ref(".info/connected").on("value", function(snap) {
           if (snap.val() === true) {
-            var myRef = onlineRef.push();
-            myRef.onDisconnect().remove();
-            myRef.set({ t: firebase.database.ServerValue.TIMESTAMP });
+            myOnlineRef = onlineRef.push();
+            myOnlineRef.onDisconnect().remove();
+            myOnlineRef.set({ t: firebase.database.ServerValue.TIMESTAMP });
           }
         });
         onlineRef.on("value", function(s) {
