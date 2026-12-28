@@ -279,6 +279,7 @@
           if (d.welcomeTitle) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
           if (d.welcomeText) document.getElementById("welcomeText").textContent = d.welcomeText;
           if (d.avatar) document.getElementById("welcomeAvatar").textContent = d.avatar;
+          if (d.disclaimer) document.getElementById("disclaimerText").textContent = d.disclaimer;
           if (d.aiUrl && String(d.aiUrl).indexOf("https://script.google.com/macros/s/") === 0) {
             APPS_SCRIPT_URL = String(d.aiUrl).trim();
           }
@@ -302,7 +303,7 @@
 
     initApp();
 
-    if (window.location.protocol !== "file:" && "serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(function() {});
     }
 
@@ -403,15 +404,36 @@
 
       var loading = appendMessage("Yanıt hazırlanıyor...", "bot");
 
-      callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
-        .then(function(data) {
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        referrerPolicy: "no-referrer",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ message: text })
+      })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function(raw) {
           loading.remove();
-          var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
+          var data = {};
+          try { data = JSON.parse(raw); } catch (e) {}
+          var replyText = data.reply || raw || "Yanıt alınamadı.";
           appendMessage(linkifyText(replyText), "bot", "ai");
         })
         .catch(function() {
-          loading.remove();
-          appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+          callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
+            .then(function(data) {
+              loading.remove();
+              var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
+              appendMessage(linkifyText(replyText), "bot", "ai");
+            })
+            .catch(function() {
+              loading.remove();
+              appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+            });
         });
     }
   </script>
