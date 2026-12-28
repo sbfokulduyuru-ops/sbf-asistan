@@ -276,6 +276,29 @@
       }
     }
 
+    function applySettingsData(d) {
+      if (!d) {
+        document.getElementById("disclaimerText").innerHTML = "";
+        return;
+      }
+      if (d.title !== undefined) document.getElementById("appTitle").textContent = d.title;
+      if (d.subtitle !== undefined) document.getElementById("appSubtitle").textContent = d.subtitle;
+      if (d.welcomeTitle !== undefined) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
+      if (d.welcomeText !== undefined) document.getElementById("welcomeText").textContent = d.welcomeText;
+      if (d.avatar !== undefined) document.getElementById("welcomeAvatar").textContent = d.avatar;
+      if (d.kvkk !== undefined) {
+        document.getElementById("disclaimerText").innerHTML = d.kvkk ? linkifyText(d.kvkk) : "";
+      } else if (d.disclaimer !== undefined) {
+        document.getElementById("disclaimerText").innerHTML = d.disclaimer ? linkifyText(d.disclaimer) : "";
+      } else {
+        document.getElementById("disclaimerText").innerHTML = "";
+      }
+      if (d.aiUrl && String(d.aiUrl).indexOf("https://script.google.com/macros/s/") === 0) {
+        APPS_SCRIPT_URL = String(d.aiUrl).trim();
+      }
+      AI_ENABLED = d.aiEnabled !== undefined ? Boolean(d.aiEnabled) : true;
+    }
+
     function initApp() {
       renderQuickList(DEFAULT_MENUS);
       try {
@@ -307,29 +330,24 @@
         });
 
         db.ref("sbf_asistan_config/settings").on("value", function(s) {
-          var d = s.val();
-          if (!d) return;
-          if (d.title !== undefined) document.getElementById("appTitle").textContent = d.title;
-          if (d.subtitle !== undefined) document.getElementById("appSubtitle").textContent = d.subtitle;
-          if (d.welcomeTitle !== undefined) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
-          if (d.welcomeText !== undefined) document.getElementById("welcomeText").textContent = d.welcomeText;
-          if (d.avatar !== undefined) document.getElementById("welcomeAvatar").textContent = d.avatar;
-          if (d.disclaimer !== undefined) document.getElementById("disclaimerText").innerHTML = linkifyText(d.disclaimer);
-          if (d.kvkk !== undefined) document.getElementById("disclaimerText").innerHTML = linkifyText(d.kvkk);
-          if (d.aiUrl && String(d.aiUrl).indexOf("https://script.google.com/macros/s/") === 0) {
-            APPS_SCRIPT_URL = String(d.aiUrl).trim();
-          }
-          AI_ENABLED = d.aiEnabled !== undefined ? Boolean(d.aiEnabled) : true;
+          applySettingsData(s.val());
         });
 
         db.ref("sbf_asistan_config/menus").on("value", function(snap) {
           var val = snap.val();
           if (!val) { renderQuickList(DEFAULT_MENUS); return; }
           var list = [];
-          var keys = Object.keys(val);
-          for (var i = 0; i < keys.length; i++) {
-            var m = val[keys[i]];
-            if (m && m.active !== false) list.push(m);
+          if (Array.isArray(val)) {
+            for (var i = 0; i < val.length; i++) {
+              var m = val[i];
+              if (m && m.active !== false) list.push(m);
+            }
+          } else {
+            var keys = Object.keys(val);
+            for (var i = 0; i < keys.length; i++) {
+              var m = val[keys[i]];
+              if (m && m.active !== false) list.push(m);
+            }
           }
           list.sort(function(a, b) { return (a.order || 999) - (b.order || 999); });
           renderQuickList(list.length ? list : DEFAULT_MENUS);
