@@ -387,17 +387,32 @@
     }
 
     function findRuleAnswer(text) {
-      var q = normalizeTr(text);
+      var q = normalizeTr(text).trim();
+      if (!q) return null;
+
       for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
         var m = KNOWLEDGE_BASE[i];
-        if (m.title && q === normalizeTr(m.title)) return formatReply(m);
-        var keys = String(m.keys || "").split(",");
-        for (var j = 0; j < keys.length; j++) {
-          var k = normalizeTr(keys[j].trim());
-          if (k && q.indexOf(k) !== -1) return formatReply(m);
+        if (m && m.title && normalizeTr(m.title).trim() === q) {
+          return formatReply(m);
         }
       }
-      return null;
+
+      var bestMatch = null;
+      var bestLen = 0;
+      for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
+        var m = KNOWLEDGE_BASE[i];
+        if (!m) continue;
+        var keys = String(m.keys || "").split(",");
+        for (var j = 0; j < keys.length; j++) {
+          var k = normalizeTr(keys[j]).trim();
+          if (!k) continue;
+          if (q.indexOf(k) !== -1 && k.length > bestLen) {
+            bestLen = k.length;
+            bestMatch = m;
+          }
+        }
+      }
+      return bestMatch ? formatReply(bestMatch) : null;
     }
 
     function handleSend(e) {
