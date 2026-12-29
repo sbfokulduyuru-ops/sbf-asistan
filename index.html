@@ -406,7 +406,7 @@
           done = true;
           cleanup();
           reject(new Error("timeout"));
-        }, timeoutMs || 25000);
+        }, timeoutMs || 20000);
 
         function cleanup() {
           clearTimeout(timer);
@@ -432,23 +432,30 @@
       });
     }
 
-    function fetchAssistantFallback(url, message, timeoutMs) {
-      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var timer = setTimeout(function() { if (controller) controller.abort(); }, timeoutMs || 15000);
+    function requestAssistant(url, message, timeoutMs) {
       var sep = url.indexOf("?") === -1 ? "?" : "&";
-      return fetch(url + sep + "message=" + encodeURIComponent(message), {
-        method: "GET",
-        redirect: "follow",
-        signal: controller ? controller.signal : undefined
-      }).then(function(res) {
-        clearTimeout(timer);
-        return res.text();
-      }).then(function(txt) {
-        var clean = String(txt || "").trim();
-        var m = clean.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?$/);
-        if (m) clean = m[1];
-        return JSON.parse(clean);
-      });
+      var fullUrl = url + sep + "message=" + encodeURIComponent(message);
+
+      if (typeof fetch === "function") {
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var t = setTimeout(function() { if (ctrl) ctrl.abort(); }, timeoutMs || 20000);
+        return fetch(fullUrl, { method: "GET", redirect: "follow", signal: ctrl ? ctrl.signal : undefined })
+          .then(function(r) {
+            clearTimeout(t);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function(txt) {
+            var s = String(txt || "").trim();
+            var m = s.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?$/);
+            if (m) s = m[1];
+            return JSON.parse(s);
+          })
+          .catch(function() {
+            return callAppsScriptJsonp(url, message, timeoutMs || 20000);
+          });
+      }
+      return callAppsScriptJsonp(url, message, timeoutMs || 20000);
     }
 
     function processQuery(text) {
@@ -463,18 +470,16 @@
 
       var loading = appendMessage("Yanıt hazırlanıyor...", "bot");
 
-      callAppsScriptJsonp(APPS_SCRIPT_URL, text, 25000)
-        .catch(function() {
-          return fetchAssistantFallback(APPS_SCRIPT_URL, text, 15000);
-        })
+      requestAssistant(APPS_SCRIPT_URL, text, 22000)
         .then(function(data) {
           loading.remove();
-          var replyText = (data && data.reply) ? data.reply : "Yanıt alınamadı.";
+          var replyText = (data && data.reply) ? data.reply : "Boş JSON yanıtı döndü.";
           appendMessage(linkifyText(replyText), "bot", "ai");
         })
-        .catch(function() {
+        .catch(function(err) {
           loading.remove();
-          appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+          var detail = err && err.message ? err.message : "bağlantı hatası";
+          appendMessage("Bağlantı kurulamadı (" + escapeHtml(detail) + "). <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
         });
     }
   </script>
