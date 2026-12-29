@@ -418,7 +418,8 @@
           if (done) return;
           done = true;
           cleanup();
-          resolve(data || {});
+          if (data && data.reply) resolve(data);
+          else reject(new Error("jsonp_empty_reply"));
         };
 
         script.src = url + sep + "callback=" + encodeURIComponent(cbName) + "&message=" + encodeURIComponent(message);
@@ -447,12 +448,17 @@
           })
           .then(function(txt) {
             var s = String(txt || "").trim();
+            if (!s) throw new Error("empty_body");
             var m = s.match(/^[a-zA-Z0-9_$.]+\(([\s\S]*)\);?$/);
             if (m) s = m[1];
-            return JSON.parse(s);
+            var parsed = JSON.parse(s);
+            if (!parsed || !parsed.reply) throw new Error("missing_reply");
+            return parsed;
           })
-          .catch(function() {
-            return callAppsScriptJsonp(url, message, timeoutMs || 20000);
+          .catch(function(fetchErr) {
+            return callAppsScriptJsonp(url, message, timeoutMs || 20000).catch(function() {
+              throw fetchErr;
+            });
           });
       }
       return callAppsScriptJsonp(url, message, timeoutMs || 20000);
@@ -473,8 +479,7 @@
       requestAssistant(APPS_SCRIPT_URL, text, 22000)
         .then(function(data) {
           loading.remove();
-          var replyText = (data && data.reply) ? data.reply : "Boş JSON yanıtı döndü.";
-          appendMessage(linkifyText(replyText), "bot", "ai");
+          appendMessage(linkifyText(data.reply), "bot", "ai");
         })
         .catch(function(err) {
           loading.remove();
