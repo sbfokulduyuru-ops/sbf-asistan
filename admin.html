@@ -222,7 +222,7 @@
           <div class="field"><label for="cfgAvatar">Avatar Emojisi</label><input id="cfgAvatar" type="text" value="🤖" /></div>
           <div class="field full"><label for="cfgWelcomeText">Karşılama Metni</label><input id="cfgWelcomeText" type="text" value="Size nasıl yardımcı olabilirim?" /></div>
           <div class="field full"><label for="cfgAiUrl">Apps Script Web App URL (/exec)</label><input id="cfgAiUrl" type="url" value="https://script.google.com/macros/s/AKfycbzFerxHBvVwTjOormLxnwtS8PLEKIdCOkR2jg10-QxxIkBzmUEpS9YEcqRXZ73_DwZk_g/exec" /></div>
-          <div class="field full"><label for="cfgDisclaimer">KVKK Metni</label><input id="cfgDisclaimer" type="text" value="Resmî uygulama değildir; lütfen TC, telefon veya öğrenci no paylaşmayın." /></div>
+          <div class="field full"><label for="cfgDisclaimer">KVKK Metni</label><input id="cfgDisclaimer" type="text" value="" /></div>
         </div>
         <div class="form-footer">
           <button class="btn btn-primary" type="button" onclick="saveSettings()">💾 Ayarları Kaydet</button>
@@ -373,7 +373,7 @@
         document.getElementById("cfgWelcomeText").value = settingsCache.welcomeText || "";
         document.getElementById("cfgAvatar").value = settingsCache.avatar || "🤖";
         document.getElementById("cfgAiUrl").value = settingsCache.aiUrl || DEFAULT_AI_URL;
-        document.getElementById("cfgDisclaimer").value = settingsCache.disclaimer || "";
+        document.getElementById("cfgDisclaimer").value = settingsCache.disclaimer ? String(settingsCache.disclaimer) : "";
         const enabled = settingsCache.aiEnabled !== false;
         document.getElementById("aiToggle").checked = enabled;
         document.getElementById("statAiLabel").textContent = enabled ? "Aktif" : "Kapalı";
