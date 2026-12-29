@@ -290,6 +290,13 @@
 
     let db = null, menusCache = [], settingsCache = { aiUrl: DEFAULT_AI_URL, aiEnabled: true }, firebaseStarted = false, draggedMenuId = null;
 
+    function normalizeUrl(u) {
+      const s = String(u || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return "https://" + s.replace(/^\/+/, "");
+    }
+
     function getAdminPass() {
       const saved = localStorage.getItem(PASS_STORAGE_KEY);
       return saved && saved.length ? saved : DEFAULT_ADMIN_PASS;
@@ -510,7 +517,7 @@
         keys: document.getElementById("mKeys").value.trim(),
         reply: document.getElementById("mReply").value.trim(),
         linkLabel: document.getElementById("mLinkLabel").value.trim(),
-        linkUrl: document.getElementById("mLinkUrl").value.trim(),
+        linkUrl: normalizeUrl(document.getElementById("mLinkUrl").value.trim()),
         active: existingId ? (menusCache.find((m) => m.id === existingId)?.active !== false) : true,
         order: existingId ? (menusCache.find((m) => m.id === existingId)?.order || menusCache.length + 1) : menusCache.length + 1
       };
