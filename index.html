@@ -2,347 +2,346 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SBF Asistan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SBF Asistan | Bilgi Yardımcı</title>
+  <meta name="theme-color" content="#002d54" />
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
-    :root {
-      --sbf-navy: #002D62;
-      --sbf-blue: #005596;
-      --sbf-red: #c8102e;
-      --sbf-bg: #f3f6fa;
-      --sbf-border: #dce3ec;
-      --sbf-text: #162232;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--sbf-bg);
-      color: var(--sbf-text);
-    }
-    .wrap {
-      max-width: 820px;
-      margin: 20px auto;
-      background: #fff;
-      border: 1px solid var(--sbf-border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 45, 98, 0.08);
-    }
-    .topbar {
-      background: var(--sbf-navy);
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { font-weight: 700; font-size: 16px; }
-    .status { font-size: 12px; opacity: 0.9; }
-    .menu-bar {
-      background: var(--sbf-blue);
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      border-bottom: 3px solid var(--sbf-red);
-    }
-    .menu-btn {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .menu-btn:hover, .menu-btn.active {
-      background: #fff;
-      color: var(--sbf-navy);
-    }
-    .quick-cards {
-      padding: 12px 16px 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-    }
-    .info-card {
-      border: 1px solid var(--sbf-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      background: #fafBFD;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-decoration: none;
-      color: var(--sbf-text);
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .chat-box {
-      height: 400px;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .msg {
-      max-width: 82%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      line-height: 1.45;
-      white-space: pre-wrap;
-      font-size: 14px;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: var(--sbf-navy);
-      color: #fff;
-    }
-    .msg.bot {
-      align-self: flex-start;
-      background: #eef2f7;
-      border: 1px solid #dde5ef;
-    }
-    .badge {
-      display: inline-block;
-      margin-top: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fde8ec;
-      color: var(--sbf-red);
-    }
-    .input-row {
-      display: flex;
-      gap: 8px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--sbf-border);
-      background: #fff;
-    }
-    .input-row input {
-      flex: 1;
-      padding: 11px 14px;
-      border: 1px solid #c7d2e0;
-      border-radius: 10px;
-      font-size: 14px;
-    }
-    .input-row button {
-      background: var(--sbf-navy);
-      color: #fff;
-      border: 0;
-      border-radius: 10px;
-      padding: 0 18px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: #64748b;
-      padding: 10px 16px 14px;
-      border-top: 1px solid #edf1f6;
-    }
+    :root { --navy:#002d54; --navy-dark:#001f3a; --red:#c8102e; --bg:#f3f6fa; --white:#ffffff; --text:#1c2733; --muted:#5c6b7a; --border:#dce3ec; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; }
+    body { background:linear-gradient(135deg,#e9eff7 0%,#f7f9fc 100%); min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:12px; color:var(--text); }
+    .widget { width:100%; max-width:460px; height:760px; max-height:96dvh; background:var(--white); border-radius:20px; overflow:hidden; box-shadow:0 20px 50px rgba(0,45,84,0.18); display:flex; flex-direction:column; border:1px solid var(--border); }
+    .header { background:linear-gradient(135deg,var(--navy) 0%,var(--navy-dark) 100%); color:var(--white); padding:14px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid var(--red); }
+    .header-left { display:flex; align-items:center; gap:12px; }
+    .logo-badge { width:42px; height:42px; border-radius:50%; background:var(--white); color:var(--navy); font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; border:2px solid var(--red); flex-shrink:0; }
+    .header-title h1 { font-size:16px; font-weight:700; }
+    .header-title p { font-size:11px; opacity:0.85; }
+    .stats-bar { display:inline-flex; align-items:center; gap:8px; margin-top:5px; font-size:10.5px; background:rgba(255,255,255,0.16); padding:3px 9px; border-radius:99px; color:#fff; }
+    .dot-online { width:7px; height:7px; border-radius:50%; background:#22c55e; display:inline-block; }
+    .icon-btn { background:rgba(255,255,255,0.15); border:none; color:#fff; width:34px; height:34px; border-radius:9px; cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; }
+    .chat-body { flex:1; overflow-y:auto; padding:16px; background:var(--bg); display:flex; flex-direction:column; gap:12px; }
+    .welcome-card { background:linear-gradient(135deg,#ffffff 0%,#eef3fa 100%); border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .welcome-card h2 { color:var(--navy); font-size:21px; margin-bottom:4px; }
+    .welcome-card p { color:var(--muted); font-size:12.5px; line-height:1.4; }
+    .bot-avatar { font-size:44px; flex-shrink:0; }
+    .section-label { font-size:12px; font-weight:600; color:var(--muted); }
+    .quick-list { display:flex; flex-direction:column; gap:8px; }
+    .quick-btn { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; color:var(--text); font-size:13.5px; font-weight:500; text-align:left; }
+    .quick-btn:hover { border-color:var(--navy); background:#f8fbff; }
+    .quick-btn .left { display:flex; align-items:center; gap:10px; }
+    .quick-btn .arrow { color:var(--muted); font-weight:700; font-size:16px; }
+    .msg { max-width:88%; padding:10px 13px; border-radius:14px; font-size:13.5px; line-height:1.48; word-wrap:break-word; }
+    .msg.user { align-self:flex-end; background:var(--navy); color:#fff; border-bottom-right-radius:4px; }
+    .msg.bot { align-self:flex-start; background:#fff; color:var(--text); border:1px solid var(--border); border-bottom-left-radius:4px; }
+    .msg.bot a { color:var(--red); font-weight:600; text-decoration:none; }
+    .msg.bot a:hover { text-decoration:underline; }
+    .badge-tag { display:inline-block; margin-top:6px; font-size:10px; font-weight:600; padding:2px 7px; border-radius:6px; background:#eef3fa; color:var(--navy); }
+    .badge-tag.ai { background:#fdecef; color:var(--red); }
+    .footer { background:#fff; border-top:1px solid var(--border); padding:10px 14px 12px; }
+    .input-wrap { display:flex; align-items:center; gap:8px; border:1.5px solid var(--navy); border-radius:14px; padding:6px 6px 6px 12px; }
+    .input-wrap input { flex:1; border:none; outline:none; font-size:14px; background:transparent; }
+    .send-btn { background:var(--navy); color:#fff; border:none; width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:15px; flex-shrink:0; }
+    .send-btn:hover { background:var(--red); }
+    .disclaimer { text-align:center; font-size:10.2px; color:var(--muted); margin-top:8px; line-height:1.38; }
+    .disclaimer a { color:var(--navy); font-weight:600; text-decoration:none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand">SBF Asistan · Sağlık Bilimleri Fakültesi</div>
-      <div id="status" class="status">Hazır</div>
-    </header>
+  <div class="widget">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-badge">SBF</div>
+        <div class="header-title">
+          <h1 id="appTitle">SBF Asistan</h1>
+          <p id="appSubtitle">Bilgilendirme Amaçlı Yardımcı Araç</p>
+          <div class="stats-bar">
+            <span class="dot-online"></span>
+            <span><b id="onlineCount">1</b> Online</span>
+            <span>•</span>
+            <span><b id="totalVisits">1</b> Ziyaret</span>
+          </div>
+        </div>
+      </div>
+      <button class="icon-btn" type="button" onclick="location.reload()">↻</button>
+    </div>
 
-    <nav id="menuBar" class="menu-bar" aria-label="Ana Menü"></nav>
+    <div class="chat-body" id="chatBody">
+      <div class="welcome-card">
+        <div>
+          <h2 id="welcomeTitle">Merhaba!</h2>
+          <p id="welcomeText">Size nasıl yardımcı olabilirim? Aşağıdaki konulardan birini seçebilir veya sorunuzu yazabilirsiniz.</p>
+        </div>
+        <div class="bot-avatar" id="welcomeAvatar">🤖</div>
+      </div>
+      <div class="section-label">Sık sorulan konular</div>
+      <div class="quick-list" id="quickList"></div>
+    </div>
 
-    <section class="quick-cards">
-      <a class="info-card" href="https://sbf.anadolu.edu.tr/tr/iletisim" target="_blank" rel="noopener noreferrer">
-        <span>📞 İletişim ve adres</span>
-        <span>›</span>
-      </a>
-      <a class="info-card" href="https://abp.anadolu.edu.tr/" target="_blank" rel="noopener noreferrer">
-        <span>🎓 ABP Bilgi Paketi</span>
-        <span>›</span>
-      </a>
-    </section>
-
-    <main id="chatBox" class="chat-box"></main>
-
-    <form id="chatForm" class="input-row">
-      <input id="chatInput" type="text" placeholder="Sorunuzu yazın..." autocomplete="off" required />
-      <button type="submit">Gönder</button>
-    </form>
-
-    <footer class="footer">© 2027 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.</footer>
+    <div class="footer">
+      <form class="input-wrap" onsubmit="handleSend(event)">
+        <input id="userInput" type="text" placeholder="Sorunuzu yazın..." autocomplete="off" />
+        <button class="send-btn" type="submit">➤</button>
+      </form>
+      <div class="disclaimer">
+        <span id="disclaimerText">Resmî uygulama değildir; lütfen TC, telefon veya öğrenci no paylaşmayın.</span><br>
+        Kesin ve güncel bilgiler için <a href="https://sbf.anadolu.edu.tr" target="_blank" rel="noopener noreferrer">sbf.anadolu.edu.tr</a> adresini esas alın.
+      </div>
+    </div>
   </div>
 
   <script>
-    const FALLBACK_AI_URL = 'https://script.google.com/macros/s/AKfycbx_DEGISDIRIN/exec';
-    const FB_BASE = 'https://sbf-asistan-default-rtdb.firebaseio.com/sbf_asistan_config';
+    var FIREBASE_DB_URL = "https://sbf-asistan-default-rtdb.europe-west1.firebasedatabase.app";
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzSX3P8DYC3J3SVl_6Q0GswcNzGawSU-Rlxt5QbduOjx85TqIZd94gUox8UxK7cjLlSw/exec";
+    var AI_ENABLED = true;
+    var KNOWLEDGE_BASE = [];
+    var CHAT_HISTORY = [];
 
-    const DEFAULT_MENUS = [
-      { label: 'Genel Bilgiler', prompt: 'SBF hakkında genel bilgi ver' },
-      { label: 'Duyurular', url: 'https://sbf.anadolu.edu.tr/tr/duyurular' },
-      { label: 'Bölümler', url: 'https://sbf.anadolu.edu.tr/tr/bolumler' },
-      { label: 'Akademik Takvim', prompt: 'Akademik takvim ve sınav dönemleri nedir?' },
-      { label: 'Hava Durumu', prompt: 'eskişehir hava durumu' }
+    var DEFAULT_MENUS = [
+      { emoji:"\ud83d\udcc5", title:"Akademik takvim", keys:"akademik, takvim, kayit, sinav", reply:"Güncel akademik takvime Anadolu Üniversitesi sayfasından ulaşabilirsiniz.", linkLabel:"Akademik Takvim", linkUrl:"https://www.anadolu.edu.tr/akademik/akademik-takvim", active:true, order:1 },
+      { emoji:"\ud83c\udf93", title:"Öğrenci işleri", keys:"ogrenci, belge, transkript, mezuniyet", reply:"Öğrenci belgeleri ve dilekçe işlemleri için Öğrenci İşleri birimine başvurabilirsiniz.", linkLabel:"sbf.anadolu.edu.tr", linkUrl:"https://sbf.anadolu.edu.tr", active:true, order:2 },
+      { emoji:"\ud83d\udcda", title:"Ders ve program bilgileri (ABP)", keys:"abp, ders, mufredat, akts, bolum", reply:"Ders içerikleri ve program yeterlilikleri için ABP sistemini kullanabilirsiniz.", linkLabel:"abp.anadolu.edu.tr", linkUrl:"https://abp.anadolu.edu.tr", active:true, order:3 },
+      { emoji:"\ud83e\ude7a", title:"Staj ve klinik uygulama", keys:"staj, uygulama, hastane, klinik", reply:"Staj ve klinik uygulama duyuruları fakülte web sitesinde yayınlanır.", linkLabel:"SBF Duyurular", linkUrl:"https://sbf.anadolu.edu.tr", active:true, order:4 },
+      { emoji:"\ud83c\udf7d\ufe0f", title:"Günün yemek menüsü", keys:"yemek, menu, yemekhane", reply:"Üniversite yemekhane günlük menü bilgileri için resmi sayfayı kontrol edin.", linkLabel:"Anadolu Üniversitesi", linkUrl:"https://www.anadolu.edu.tr", active:true, order:5 },
+      { emoji:"\ud83d\udcde", title:"İletişim ve adres", keys:"iletisim, telefon, adres, konum", reply:"Sağlık Bilimleri Fakültesi, Yunusemre Kampüsü / Eskişehir adresindedir.", linkLabel:"sbf.anadolu.edu.tr", linkUrl:"https://sbf.anadolu.edu.tr", active:true, order:6 },
+      { emoji:"\ud83d\udce2", title:"Duyurular", keys:"duyurular, duyuru", reply:"Fakülte içi duyuruları resmi web sitemizden takip edebilirsiniz.", linkLabel:"SBF Duyurular", linkUrl:"https://sbf.anadolu.edu.tr", active:true, order:7 },
+      { emoji:"\ud83c\udf10", title:"Kurum dışı duyurular", keys:"kurum disi, dis duyuru", reply:"Kurum dışı duyurulara fakülte web sitesinden ulaşabilirsiniz.", linkLabel:"SBF Duyurular", linkUrl:"https://sbf.anadolu.edu.tr", active:true, order:8 },
+      { emoji:"\ud83d\udcf0", title:"Fakültemizden haberler", keys:"haberler, haber, etkinlik", reply:"Fakültemizden haberleri resmi web sitemizden takip edebilirsiniz.", linkLabel:"SBF Haberler", linkUrl:"https://sbf.anadolu.edu.tr", active:true, order:9 }
     ];
 
-    const menuBar = document.getElementById('menuBar');
-    const chatBox = document.getElementById('chatBox');
-    const chatForm = document.getElementById('chatForm');
-    const chatInput = document.getElementById('chatInput');
-    const statusEl = document.getElementById('status');
-    const history = [];
-
-    function appendMessage(text, role, badge = '') {
-      const el = document.createElement('div');
-      el.className = `msg ${role}`;
-      el.textContent = text;
-      if (badge) {
-        const b = document.createElement('div');
-        b.className = 'badge';
-        b.textContent = badge;
-        el.appendChild(b);
-      }
-      chatBox.appendChild(el);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function renderMenus(menus) {
-      const list = Array.isArray(menus) && menus.length
-        ? menus
-        : menus && typeof menus === 'object'
-          ? Object.values(menus)
-          : DEFAULT_MENUS;
-
-      menuBar.innerHTML = '';
-      (list.length ? list : DEFAULT_MENUS).forEach((item) => {
-        if (!item || !item.label) return;
-        const href = item.url || item.href;
-        if (href) {
-          const a = document.createElement('a');
-          a.className = 'menu-btn';
-          a.textContent = item.label;
-          a.href = href;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          menuBar.appendChild(a);
-        } else {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'menu-btn';
-          btn.textContent = item.label;
-          btn.addEventListener('click', () => sendQuestion(item.prompt || item.label));
-          menuBar.appendChild(btn);
-        }
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return "&#" + m.charCodeAt(0) + ";";
       });
     }
 
-    async function loadMenus() {
-      renderMenus(DEFAULT_MENUS);
-      try {
-        const res = await fetch(`${FB_BASE}/menus.json`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data) renderMenus(data);
-      } catch (_) {}
+    function linkifyText(text) {
+      var safe = escapeHtml(text || "");
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s<>"']+)\)/g, function(_, label, url) {
+        return "<a href='" + url + "' target='_blank' rel='noopener noreferrer'>" + label + "</a>";
+      });
+      safe = safe.replace(/(^|[\s>])(https?:\/\/[^\s<>"']+)/g, function(_, prefix, url) {
+        if (prefix.indexOf("href=") !== -1) return prefix + url;
+        return prefix + "<a href='" + url + "' target='_blank' rel='noopener noreferrer'>" + url + "</a>";
+      });
+      return safe.replace(/\n/g, "<br>");
     }
 
-    async function getAiUrl() {
+    function normalizeTr(str) {
+      return String(str || "").toLowerCase()
+        .replace(/\u011f/g,"g").replace(/\u00fc/g,"u").replace(/\u015f/g,"s")
+        .replace(/\u0131/g,"i").replace(/\u0130/g,"i").replace(/\u00f6/g,"o").replace(/\u00e7/g,"c");
+    }
+
+    function renderQuickList(list) {
+      var arr = (list && list.length) ? list : DEFAULT_MENUS;
+      KNOWLEDGE_BASE = arr;
+      var box = document.getElementById("quickList");
+      if (!box) return;
+      box.innerHTML = "";
+      for (var i = 0; i < arr.length; i++) {
+        (function(m) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-btn";
+          btn.onclick = function() { processQuery(m.title); };
+          var left = document.createElement("span");
+          left.className = "left";
+          left.textContent = (m.emoji || "") + " " + (m.title || "");
+          var arrow = document.createElement("span");
+          arrow.className = "arrow";
+          arrow.textContent = "\u203a";
+          btn.appendChild(left);
+          btn.appendChild(arrow);
+          box.appendChild(btn);
+        })(arr[i]);
+      }
+    }
+
+    function initApp() {
+      renderQuickList(DEFAULT_MENUS);
       try {
-        const res = await fetch(`${FB_BASE}/settings/aiUrl.json`, { cache: 'no-store' });
-        if (res.ok) {
-          const url = await res.json();
-          if (typeof url === 'string' && url.startsWith('https://script.google.com/')) {
-            return url.trim();
+        if (typeof firebase === "undefined" || !firebase.apps) return;
+        if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+        var db = firebase.database();
+
+        var onlineRef = db.ref("sbf_asistan_stats/online");
+        db.ref(".info/connected").on("value", function(snap) {
+          if (snap.val() === true) {
+            var myRef = onlineRef.push();
+            myRef.onDisconnect().remove();
+            myRef.set({ t: firebase.database.ServerValue.TIMESTAMP });
           }
+        });
+        onlineRef.on("value", function(s) {
+          var el = document.getElementById("onlineCount");
+          if (el) el.textContent = s.numChildren() || 1;
+        });
+
+        var totalRef = db.ref("sbf_asistan_stats/toplam_giris");
+        if (!sessionStorage.getItem("sbf_asistan_counted")) {
+          totalRef.transaction(function(c) { return (c || 0) + 1; });
+          sessionStorage.setItem("sbf_asistan_counted", "1");
         }
-      } catch (_) {}
-      return FALLBACK_AI_URL;
+        totalRef.on("value", function(s) {
+          var el = document.getElementById("totalVisits");
+          if (el) el.textContent = s.val() || 1;
+        });
+
+        db.ref("sbf_asistan_config/settings").on("value", function(s) {
+          var d = s.val();
+          if (!d) return;
+          if (d.title) document.getElementById("appTitle").textContent = d.title;
+          if (d.subtitle) document.getElementById("appSubtitle").textContent = d.subtitle;
+          if (d.welcomeTitle) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
+          if (d.welcomeText) document.getElementById("welcomeText").textContent = d.welcomeText;
+          if (d.avatar) document.getElementById("welcomeAvatar").textContent = d.avatar;
+          if (d.disclaimer) document.getElementById("disclaimerText").textContent = d.disclaimer;
+          if (d.aiUrl && String(d.aiUrl).indexOf("https://script.google.com/") === 0) {
+            APPS_SCRIPT_URL = String(d.aiUrl).trim();
+          }
+          AI_ENABLED = d.aiEnabled !== undefined ? Boolean(d.aiEnabled) : true;
+        });
+
+        db.ref("sbf_asistan_config/menus").on("value", function(snap) {
+          var val = snap.val();
+          if (!val) { renderQuickList(DEFAULT_MENUS); return; }
+          var list = [];
+          var keys = Object.keys(val);
+          for (var i = 0; i < keys.length; i++) {
+            var m = val[keys[i]];
+            if (m && m.active !== false) list.push(m);
+          }
+          list.sort(function(a, b) { return (a.order || 999) - (b.order || 999); });
+          renderQuickList(list.length ? list : DEFAULT_MENUS);
+        });
+      } catch (e) {}
     }
 
-    function callJsonp(baseUrl, message) {
-      return new Promise((resolve, reject) => {
-        const cb = 'sbfJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
+    initApp();
+
+    var chatBody = document.getElementById("chatBody");
+    var userInput = document.getElementById("userInput");
+
+    function appendMessage(html, sender, sourceType) {
+      var div = document.createElement("div");
+      div.className = "msg " + sender;
+      var badge = "";
+      if (sender === "bot" && sourceType === "rule") badge = "<br><span class='badge-tag'>Hızlı Bilgi</span>";
+      if (sender === "bot" && sourceType === "ai") badge = "<br><span class='badge-tag ai'>Yapay Zekâ Yanıtı</span>";
+      div.innerHTML = html + badge;
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+      return div;
+    }
+
+    function formatReply(m) {
+      var html = escapeHtml(m.reply).replace(/\n/g, "<br>");
+      if (m.linkUrl) {
+        var u = escapeHtml(m.linkUrl);
+        var l = escapeHtml(m.linkLabel || m.linkUrl);
+        html += "<br><a href='" + u + "' target='_blank' rel='noopener noreferrer'>" + l + "</a>";
+      }
+      return html;
+    }
+
+    function findRuleAnswer(text) {
+      var q = normalizeTr(text);
+      for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
+        var m = KNOWLEDGE_BASE[i];
+        if (m.title && q === normalizeTr(m.title)) return formatReply(m);
+        var keys = String(m.keys || "").split(",");
+        for (var j = 0; j < keys.length; j++) {
+          var k = normalizeTr(keys[j].trim());
+          if (k && q.indexOf(k) !== -1) return formatReply(m);
+        }
+      }
+      return null;
+    }
+
+    function handleSend(e) {
+      e.preventDefault();
+      var text = userInput.value.trim();
+      if (!text) return;
+      userInput.value = "";
+      processQuery(text);
+    }
+
+    function callAppsScriptJsonp(url, text, hist) {
+      return new Promise(function(resolve, reject) {
+        var cb = "sbfCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        var script = document.createElement("script");
+        var timer = setTimeout(function() {
           cleanup();
-          reject(new Error('Zaman aşımı'));
+          reject(new Error("Zaman aşımı"));
         }, 25000);
 
         function cleanup() {
           clearTimeout(timer);
-          delete window[cb];
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        window[cb] = (data) => {
+        window[cb] = function(data) {
           cleanup();
           resolve(data);
         };
 
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        const qHist = encodeURIComponent(JSON.stringify(history.slice(-6)));
-        script.src = `${baseUrl}${sep}message=${encodeURIComponent(message)}&history=${qHist}&callback=${cb}`;
-        script.onerror = () => {
+        var sep = url.indexOf("?") === -1 ? "?" : "&";
+        var qHist = encodeURIComponent(JSON.stringify((hist || []).slice(-6)));
+        script.src = url + sep + "action=chat&message=" + encodeURIComponent(text) + "&history=" + qHist + "&callback=" + cb;
+        script.onerror = function() {
           cleanup();
-          reject(new Error('JSONP hatası'));
+          reject(new Error("JSONP hatası"));
         };
         document.body.appendChild(script);
       });
     }
 
-    async function sendQuestion(text) {
-      const clean = (text || '').trim();
-      if (!clean) return;
+    function processQuery(text) {
+      appendMessage(escapeHtml(text), "user");
+      CHAT_HISTORY.push({ role: "user", text: text });
 
-      appendMessage(clean, 'user');
-      history.push({ role: 'user', text: clean });
-      statusEl.textContent = 'Yanıtlanıyor...';
-
-      try {
-        const url = await getAiUrl();
-        let data = null;
-        try {
-          const r = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'chat', message: clean, history: history.slice(-8) })
-          });
-          data = await r.json();
-        } catch (_) {
-          data = await callJsonp(url, clean);
-        }
-
-        if (data && data.ok && data.reply) {
-          appendMessage(data.reply, 'bot', 'Yapay Zekâ Yanıtı');
-          history.push({ role: 'assistant', text: data.reply });
-        } else {
-          appendMessage(data?.error || 'Yanıt alınamadı.', 'bot', 'Yapay Zekâ Yanıtı');
-        }
-      } catch (err) {
-        appendMessage(`Bağlantı hatası: ${err.message}`, 'bot', 'Yapay Zekâ Yanıtı');
-      } finally {
-        statusEl.textContent = 'Hazır';
+      var ruleReply = findRuleAnswer(text);
+      if (ruleReply) {
+        appendMessage(ruleReply, "bot", "rule");
+        return;
       }
+
+      if (!APPS_SCRIPT_URL || !AI_ENABLED) {
+        appendMessage("Bu konu hızlı bilgi havuzunda yok. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+        return;
+      }
+
+      var loading = appendMessage("Yanıt hazırlanıyor...", "bot");
+      var histSnapshot = CHAT_HISTORY.slice(-8);
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "chat", message: text, history: histSnapshot })
+      })
+        .then(function(res) { return res.text(); })
+        .then(function(raw) {
+          var data = {};
+          try { data = JSON.parse(raw); } catch (e) {}
+          if (data && (typeof data.ok === "boolean" || data.reply)) return data;
+          return callAppsScriptJsonp(APPS_SCRIPT_URL, text, histSnapshot);
+        })
+        .catch(function() {
+          return callAppsScriptJsonp(APPS_SCRIPT_URL, text, histSnapshot);
+        })
+        .then(function(data) {
+          loading.remove();
+          var replyText = (data && (data.reply || data.error)) || "Yanıt alınamadı.";
+          appendMessage(linkifyText(replyText), "bot", "ai");
+          if (data && data.reply) CHAT_HISTORY.push({ role: "assistant", text: data.reply });
+        })
+        .catch(function() {
+          loading.remove();
+          appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
+        });
     }
-
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = chatInput.value;
-      chatInput.value = '';
-      sendQuestion(val);
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadMenus();
-      appendMessage('Merhaba, SBF Asistan hazır. Menülerden bir başlık seçebilir veya sorunuzu yazabilirsiniz.', 'bot');
-    });
   </script>
 </body>
 </html>
