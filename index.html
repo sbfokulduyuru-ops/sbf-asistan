@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SBF Asistan | Bilgi Yardımcı</title>
   <meta name="theme-color" content="#002d54" />
+  <link rel="manifest" href="manifest.json" />
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
@@ -116,8 +117,20 @@
     function exitApp() {
       CHAT_HISTORY = [];
       try { sessionStorage.removeItem("sbf_asistan_counted"); } catch (e) {}
+      try { localStorage.removeItem("sbf_asistan_counted"); } catch (e) {}
+      try {
+        if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+          firebase.database().ref("sbf_asistan_stats/online").orderByKey().limitToLast(1).once("value");
+        }
+      } catch (e) {}
+      try { window.open("", "_self"); } catch (e) {}
       try { window.close(); } catch (e) {}
-      window.location.replace("https://sbf.anadolu.edu.tr");
+      setTimeout(function() {
+        try {
+          document.body.innerHTML = "<div style='min-height:100dvh;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,sans-serif;background:#f3f6fa;color:#002d54;padding:24px;text-align:center;'><div><h2>Çıkış yapıldı</h2><p style='margin-top:8px;'><a href='https://sbf.anadolu.edu.tr' style='color:#c8102e;font-weight:700;'>sbf.anadolu.edu.tr</a></p></div></div>";
+        } catch (e) {}
+        window.location.href = "https://sbf.anadolu.edu.tr";
+      }, 120);
     }
 
     function escapeHtml(s) {
@@ -357,6 +370,11 @@
           loading.remove();
           appendMessage("Bağlantı kurulamadı. <a href='https://sbf.anadolu.edu.tr' target='_blank' rel='noopener noreferrer'>sbf.anadolu.edu.tr</a>", "bot", "rule");
         });
+    }
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
     }
   </script>
 </body>
