@@ -115,6 +115,13 @@
       });
     }
 
+    function normalizeUrl(u) {
+      var s = String(u || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return "https://" + s.replace(/^\/+/, "");
+    }
+
     function linkifyText(text) {
       var safe = escapeHtml(text || "");
       safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s<>"']+)\)/g, function(_, label, url) {
@@ -234,9 +241,10 @@
 
     function formatReply(m) {
       var html = escapeHtml(m.reply).replace(/\n/g, "<br>");
-      if (m.linkUrl) {
-        var u = escapeHtml(m.linkUrl);
-        var l = escapeHtml(m.linkLabel || m.linkUrl);
+      var safeUrl = normalizeUrl(m.linkUrl);
+      if (safeUrl) {
+        var u = escapeHtml(safeUrl);
+        var l = escapeHtml(m.linkLabel || safeUrl);
         html += "<br><a href='" + u + "' target='_blank' rel='noopener noreferrer'>" + l + "</a>";
       }
       return html;
