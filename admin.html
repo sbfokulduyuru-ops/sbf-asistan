@@ -365,7 +365,7 @@
         document.getElementById("cfgWelcomeTitle").value = settingsCache.welcomeTitle || "";
         document.getElementById("cfgWelcomeText").value = settingsCache.welcomeText || "";
         document.getElementById("cfgAvatar").value = settingsCache.avatar || "🤖";
-        document.getElementById("cfgAiUrl").value = DEFAULT_AI_URL;
+        document.getElementById("cfgAiUrl").value = settingsCache.aiUrl || DEFAULT_AI_URL;
         document.getElementById("cfgDisclaimer").value = settingsCache.disclaimer || "";
         const enabled = settingsCache.aiEnabled !== false;
         document.getElementById("aiToggle").checked = enabled;
