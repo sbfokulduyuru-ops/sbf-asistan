@@ -52,7 +52,6 @@
     .copyright { text-align:center; font-size:10px; color:var(--muted); margin-top:6px; padding-top:6px; border-top:1px dashed var(--border); }
     .reopen-btn { display:none; position:fixed; right:18px; bottom:18px; background:var(--navy); color:#fff; border:2px solid var(--red); border-radius:999px; padding:12px 18px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 12px 30px rgba(0,45,84,0.28); z-index:998; }
     .reopen-btn.visible { display:inline-flex; align-items:center; gap:8px; }
-
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,20,40,0.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:999; }
     .modal-backdrop.open { display:flex; }
     .modal-card { background:#fff; border-radius:16px; width:100%; max-width:380px; padding:18px; border-top:4px solid var(--navy); box-shadow:0 24px 60px rgba(0,0,0,0.28); }
@@ -163,9 +162,7 @@
       document.getElementById("installPromptModal").classList.remove("open");
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.finally(function() {
-        deferredInstallPrompt = null;
-      });
+      deferredInstallPrompt.userChoice.finally(function() { deferredInstallPrompt = null; });
     }
 
     window.addEventListener("beforeinstallprompt", function(e) {
@@ -179,19 +176,15 @@
     });
 
     function closeWidget() {
-      try {
-        if (myOnlineRef) { myOnlineRef.remove(); }
-      } catch (e) {}
+      try { if (myOnlineRef) { myOnlineRef.remove(); } } catch (e) {}
       try { sessionStorage.removeItem("sbf_asistan_counted"); } catch (e) {}
 
       if (window.parent && window.parent !== window) {
         try { window.parent.postMessage({ type: "SBF_ASISTAN_CLOSE" }, "*"); return; } catch (e) {}
       }
-
       if (isStandaloneMode() || window.opener) {
         try { window.close(); return; } catch (e) {}
       }
-
       try {
         var newTab = window.open("about:blank", "_blank");
         if (newTab) {
@@ -199,7 +192,6 @@
           try { newTab.focus(); } catch (e) {}
         }
       } catch (e) {}
-
       try { window.close(); } catch (e) {}
 
       var root = document.getElementById("widgetRoot");
@@ -228,9 +220,7 @@
     ];
 
     function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, function(m) {
-        return "&#" + m.charCodeAt(0) + ";";
-      });
+      return String(s || "").replace(/[&<>"']/g, function(m) { return "&#" + m.charCodeAt(0) + ";"; });
     }
 
     function linkifyText(text) {
@@ -277,10 +267,7 @@
     }
 
     function applySettingsData(d) {
-      if (!d) {
-        document.getElementById("disclaimerText").innerHTML = "";
-        return;
-      }
+      if (!d) { document.getElementById("disclaimerText").innerHTML = ""; return; }
       if (d.title !== undefined) document.getElementById("appTitle").textContent = d.title;
       if (d.subtitle !== undefined) document.getElementById("appSubtitle").textContent = d.subtitle;
       if (d.welcomeTitle !== undefined) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
@@ -329,25 +316,17 @@
           if (el) el.textContent = s.val() || 1;
         });
 
-        db.ref("sbf_asistan_config/settings").on("value", function(s) {
-          applySettingsData(s.val());
-        });
+        db.ref("sbf_asistan_config/settings").on("value", function(s) { applySettingsData(s.val()); });
 
         db.ref("sbf_asistan_config/menus").on("value", function(snap) {
           var val = snap.val();
           if (!val) { renderQuickList(DEFAULT_MENUS); return; }
           var list = [];
           if (Array.isArray(val)) {
-            for (var i = 0; i < val.length; i++) {
-              var m = val[i];
-              if (m && m.active !== false) list.push(m);
-            }
+            for (var i = 0; i < val.length; i++) { if (val[i] && val[i].active !== false) list.push(val[i]); }
           } else {
             var keys = Object.keys(val);
-            for (var i = 0; i < keys.length; i++) {
-              var m = val[keys[i]];
-              if (m && m.active !== false) list.push(m);
-            }
+            for (var i = 0; i < keys.length; i++) { var m = val[keys[i]]; if (m && m.active !== false) list.push(m); }
           }
           list.sort(function(a, b) { return (a.order || 999) - (b.order || 999); });
           renderQuickList(list.length ? list : DEFAULT_MENUS);
@@ -389,16 +368,11 @@
     function findRuleAnswer(text) {
       var q = normalizeTr(text).trim();
       if (!q) return null;
-
       for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
         var m = KNOWLEDGE_BASE[i];
-        if (m && m.title && normalizeTr(m.title).trim() === q) {
-          return formatReply(m);
-        }
+        if (m && m.title && normalizeTr(m.title).trim() === q) return formatReply(m);
       }
-
-      var bestMatch = null;
-      var bestLen = 0;
+      var bestMatch = null, bestLen = 0;
       for (var i = 0; i < KNOWLEDGE_BASE.length; i++) {
         var m = KNOWLEDGE_BASE[i];
         if (!m) continue;
@@ -406,10 +380,7 @@
         for (var j = 0; j < keys.length; j++) {
           var k = normalizeTr(keys[j]).trim();
           if (!k) continue;
-          if (q.indexOf(k) !== -1 && k.length > bestLen) {
-            bestLen = k.length;
-            bestMatch = m;
-          }
+          if (q.indexOf(k) !== -1 && k.length > bestLen) { bestLen = k.length; bestMatch = m; }
         }
       }
       return bestMatch ? formatReply(bestMatch) : null;
