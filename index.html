@@ -84,8 +84,8 @@
         <button class="send-btn" type="submit">➤</button>
       </form>
       <div class="disclaimer">
-        <span id="disclaimerText">Resmî uygulama değildir; lütfen TC, telefon veya öğrenci no paylaşmayın.</span><br>
-        Kesin ve güncel bilgiler için <a href="https://sbf.anadolu.edu.tr" target="_blank" rel="noopener noreferrer">sbf.anadolu.edu.tr</a> adresini esas alın.
+        <span id="disclaimerText"></span><br>
+        © 2027 SBF Bilgi İşlem Birimi - Tüm Hakları Saklıdır.
       </div>
     </div>
   </div>
@@ -203,7 +203,7 @@
           if (d.welcomeTitle) document.getElementById("welcomeTitle").textContent = d.welcomeTitle;
           if (d.welcomeText) document.getElementById("welcomeText").textContent = d.welcomeText;
           if (d.avatar) document.getElementById("welcomeAvatar").textContent = d.avatar;
-          if (d.disclaimer) document.getElementById("disclaimerText").textContent = d.disclaimer;
+          document.getElementById("disclaimerText").textContent = d.disclaimer ? String(d.disclaimer) : "";
           AI_ENABLED = d.aiEnabled !== undefined ? Boolean(d.aiEnabled) : true;
         });
 
